@@ -10,6 +10,19 @@ public enum HIDKeyTable {
         for (i, code) in digits.enumerated() {
             t[UInt32(0x1E + i)] = (code, i == 9 ? "0" : String(i + 1))
         }
+        let fKeys: [UInt16] = [122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111]
+        for (i, code) in fKeys.enumerated() {
+            t[UInt32(0x3A + i)] = (code, "F\(i + 1)")
+        }
+        let highFKeys: [UInt16] = [105, 107, 113, 106, 64, 79, 80, 90] // F13…F20
+        for (i, code) in highFKeys.enumerated() {
+            t[UInt32(0x68 + i)] = (code, "F\(i + 13)")
+        }
+        let punctuation: [(UInt32, UInt16, String)] = [
+            (0x2D, 27, "-"), (0x2E, 24, "="), (0x2F, 33, "["), (0x30, 30, "]"), (0x31, 42, "\\"),
+            (0x33, 41, ";"), (0x34, 39, "'"), (0x35, 50, "`"), (0x36, 43, ","), (0x37, 47, "."), (0x38, 44, "/"),
+        ]
+        for (usage, code, name) in punctuation { t[usage] = (code, name) }
         t[0x28] = (36, "Return")
         t[0x29] = (53, "Escape")
         t[0x2A] = (51, "Delete")

@@ -20,4 +20,25 @@ public struct PressTracker: Sendable {
     public mutating func release(_ button: ButtonID) -> Action? {
         held.removeValue(forKey: button)
     }
+
+    public mutating func releaseAll() -> [(Action, ButtonID)] {
+        defer { held.removeAll() }
+        return held.map { ($0.value, $0.key) }
+    }
+}
+
+extension MediaKey {
+    /// The media key a consumer-page Tappy input originally stands for, if any.
+    public static func original(for button: ButtonID) -> MediaKey? {
+        guard button.usagePage == 0x0C else { return nil }
+        switch button.usage {
+        case 0xE9: return .volumeUp
+        case 0xEA: return .volumeDown
+        case 0xB5: return .next
+        case 0xB6: return .previous
+        case 0xCD: return .playPause
+        case 0xE2: return .mute
+        default: return nil
+        }
+    }
 }

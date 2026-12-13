@@ -38,3 +38,13 @@ final class MappingEngineTests: XCTestCase {
         XCTAssertNil(tracker.release(next))
     }
 }
+
+final class OriginalMediaTests: XCTestCase {
+    func test_consumerUsagesMapBackToMediaKeys() {
+        XCTAssertEqual(MediaKey.original(for: ButtonID(0x0C, 0xE9)), .volumeUp)
+        XCTAssertEqual(MediaKey.original(for: ButtonID(0x0C, 0xEA)), .volumeDown)
+        XCTAssertEqual(MediaKey.original(for: ButtonID(0x0C, 0xB5)), .next)
+        XCTAssertEqual(MediaKey.original(for: ButtonID(0x0C, 0xB6)), .previous)
+        XCTAssertNil(MediaKey.original(for: ButtonID(0x07, 0xE9)))
+    }
+}

@@ -5,7 +5,7 @@ import IOKit.hid
 /// Input Monitoring lets us read the Tappy; Accessibility lets us post the remapped keys.
 enum Permissions {
     static var inputMonitoring: Bool {
-        IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
+        IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted || CGPreflightListenEventAccess()
     }
 
     static var accessibility: Bool {
@@ -14,7 +14,10 @@ enum Permissions {
 
     static var allGranted: Bool { inputMonitoring && accessibility }
 
+    /// Adds TappyMapper to the Input Monitoring list and shows macOS's prompt.
+    /// IOHIDRequestAccess alone was seen not to register the app, so CoreGraphics' request goes first.
     static func requestInputMonitoring() {
+        _ = CGRequestListenEventAccess()
         _ = IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)
     }
 

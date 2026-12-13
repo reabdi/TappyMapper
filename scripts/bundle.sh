@@ -22,5 +22,11 @@ done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$WORK"
 
-codesign --force --sign - "$APP"
+# Sign with a stable certificate if there is one, so macOS keeps the permissions across rebuilds:
+# SIGN_IDENTITY if set, else a "TappyMapper Local" certificate if it's in the keychain, else ad hoc.
+if [ -z "${SIGN_IDENTITY:-}" ] && security find-identity -p codesigning 2>/dev/null | grep -q '"TappyMapper Local"'; then
+    SIGN_IDENTITY="TappyMapper Local"
+fi
+codesign --force --sign "${SIGN_IDENTITY:--}" "$APP"
+echo "Signed with: ${SIGN_IDENTITY:-ad hoc}"
 echo "Built $APP"

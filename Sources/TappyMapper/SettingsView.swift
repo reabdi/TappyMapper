@@ -27,6 +27,12 @@ struct SettingsView: View {
         .sheet(isPresented: detectSheetShown) {
             DetectSheet(state: state)
         }
+        // Closing the window must not leave detect mode or a shortcut recorder running:
+        // the next Tappy press would be swallowed as a "detection", or keys captured unseen.
+        .onDisappear {
+            state.cancelDetect()
+            state.recordingTarget = nil
+        }
     }
 
     private var detectSheetShown: Binding<Bool> {
@@ -56,7 +62,7 @@ struct SettingsView: View {
                     }
                 }
                 if state.appRuleIDs.isEmpty {
-                    Text("Click + to make the buttons act differently in a specific app.")
+                    Text("None yet")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -67,15 +73,16 @@ struct SettingsView: View {
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 0) {
                 AddAppMenu(state: state) { selection = .app($0) }
-                Button {
-                    if case .app(let id) = selection { remove(id) }
-                } label: {
-                    Image(systemName: "minus").frame(width: 24, height: 20)
-                }
-                .buttonStyle(.borderless)
-                .disabled(!isAppSelected)
-                .help("Remove the selected app rule")
                 Spacer()
+                if isAppSelected {
+                    Button {
+                        if case .app(let id) = selection { remove(id) }
+                    } label: {
+                        Image(systemName: "minus").frame(width: 24, height: 20)
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Remove the selected app rule")
+                }
             }
             .padding(8)
         }
@@ -118,7 +125,8 @@ struct AddAppMenu: View {
             }
             Button("Choose App…", action: chooseApp)
         } label: {
-            Image(systemName: "plus").frame(width: 24, height: 20)
+            Label("Add App Rule", systemImage: "plus")
+                .labelStyle(.titleAndIcon)
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
@@ -258,7 +266,7 @@ struct PermissionsBox: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("TappyMapper needs two permissions", systemImage: "lock.shield")
                 .font(.headline)
-            Text("macOS asks once. Until both are on, the Tappy keeps working as it came.")
+            Text("Until both are on, the Tappy keeps working as it came.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             permissionRow(
@@ -269,6 +277,19 @@ struct PermissionsBox: View {
                 "Accessibility", "Send the keys you choose.",
                 granted: state.accessibilityGranted, open: Permissions.openAccessibilitySettings
             )
+            if !state.inputMonitoringGranted {
+                HStack(alignment: .firstTextBaseline) {
+                    Image(systemName: "info.circle").foregroundStyle(.secondary)
+                    Text("Not in the Input Monitoring list? Click **+** under the list and choose TappyMapper, or drag it in from Finder. Then quit and reopen TappyMapper when macOS asks.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Button("Show in Finder") {
+                        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                    }
+                }
+            }
         }
         .padding(.vertical, 4)
     }
@@ -284,7 +305,9 @@ struct PermissionsBox: View {
             }
             Spacer()
             if granted {
-                Text("Allowed").foregroundStyle(.secondary)
+                Text("Allowed")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.green)
             } else {
                 Button("Open Settings…") {
                     state.requestPermissions()

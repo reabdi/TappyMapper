@@ -20,11 +20,14 @@ final class AppState: ObservableObject {
     @Published var inputMonitoringGranted = Permissions.inputMonitoring
     @Published var accessibilityGranted = Permissions.accessibility
     @Published var lastSaveError: String?
+    /// The one action menu currently recording a shortcut, if any.
+    @Published var recordingTarget: RecordingTarget?
 
     private let store: ConfigStore?
     private let hid: HIDController?
     private var router = InputRouter()
     private var permissionTimer: Timer?
+    private var activationObserver: NSObjectProtocol?
 
     init(store: ConfigStore? = ConfigStore(), startHID: Bool = true) {
         self.store = store
@@ -40,6 +43,13 @@ final class AppState: ObservableObject {
         hid.setKnownButtons(config.knownButtons)
         hid.start()
         startPermissionWatch()
+        // First run: ask for Input Monitoring now; Accessibility is asked for once that's granted,
+        // so macOS doesn't stack two prompts.
+        if !Permissions.inputMonitoring {
+            Permissions.requestInputMonitoring()
+        } else if !Permissions.accessibility {
+            Permissions.promptAccessibility()
+        }
     }
 
     /// Demo state for screenshots and previews.
@@ -178,7 +188,17 @@ final class AppState: ObservableObject {
         if !Permissions.accessibility { Permissions.promptAccessibility() }
     }
 
+    /// Polls only while a permission is missing. A permission revoked later is noticed the next
+    /// time TappyMapper's menu or window is opened, which restarts the polling.
     private func startPermissionWatch() {
+        if activationObserver == nil {
+            activationObserver = NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.recheckPermissions() }
+            }
+        }
+        guard !Permissions.allGranted, permissionTimer == nil else { return }
         permissionTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.recheckPermissions() }
         }
@@ -187,8 +207,15 @@ final class AppState: ObservableObject {
     func recheckPermissions() {
         let im = Permissions.inputMonitoring, ax = Permissions.accessibility
         let changed = im != inputMonitoringGranted || ax != accessibilityGranted
+        if im && !inputMonitoringGranted && !ax { Permissions.promptAccessibility() }
         inputMonitoringGranted = im
         accessibilityGranted = ax
+        if im && ax {
+            permissionTimer?.invalidate()
+            permissionTimer = nil
+        } else {
+            startPermissionWatch()
+        }
         // Newly granted: re-open the Tappy so remapping starts.
         if changed {
             releaseHeldKeys()
@@ -211,6 +238,12 @@ final class AppState: ObservableObject {
             lastSaveError = error.localizedDescription
         }
     }
+}
+
+/// Which action menu (button, and app rule or nil for defaults) is recording a shortcut.
+struct RecordingTarget: Equatable {
+    let button: ButtonID
+    let app: String?
 }
 
 /// Display name and icon for an app bundle ID.

@@ -5,9 +5,20 @@ The Tappy itself has no settings, so TappyMapper takes the Tappy's signals on
 the Mac and sends whatever you choose instead. The Tappy is not modified: on a
 BOOX tablet it behaves as before.
 
+> **Unofficial.** TappyMapper is an independent project. It is not made, endorsed or
+> supported by BOOX / Onyx International. "BOOX" and "Tappy" are their trademarks,
+> used here only to say which device this works with.
+
+Requires macOS 14 or later.
+
 ## Build and run
 
+You build it yourself from source (see [Signing](#signing) for why there's no download).
+You need the Xcode Command Line Tools (`xcode-select --install`).
+
 ```bash
+git clone https://github.com/reabdi/TappyMapper.git
+cd TappyMapper
 ./scripts/bundle.sh
 open build/TappyMapper.app
 ```
@@ -23,6 +34,10 @@ Optional: move `build/TappyMapper.app` into `/Applications`.
 
    Until both are on, TappyMapper leaves the Tappy alone, so it keeps working as usual.
    The status changes to *Connected* within a couple of seconds of granting them.
+
+   macOS may not add TappyMapper to the **Input Monitoring** list by itself. If it isn't
+   there, click **+** under the list and choose `TappyMapper.app` (or drag it in from Finder),
+   then choose **Quit & Reopen** when macOS asks.
 2. **Detect Button.** Click it, press a Tappy button, then pick the keycap that's on it
    (✕ ○ ♥ ☕). Repeat for the other button. A button can send more than one signal
    (for example a long press), and each one shows up as its own row.
@@ -45,8 +60,35 @@ Quit TappyMapper to give the Tappy back to macOS with its factory behaviour.
   TappyMapper remaps the Tappy's own keys (for the Tappy only, with `hidutil`) to spare keys
   F13 and F16–F20 and hides those keys from apps. While TappyMapper runs, those keys on any
   other keyboard are hidden too. Quitting clears the remap.
-- Each rebuild gets a new ad-hoc signature, so macOS asks for both permissions again
-  (remove the old TappyMapper entries first).
+
+## Signing
+
+TappyMapper is not signed with a paid Apple Developer ID certificate, so there is no
+ready-made download: macOS would block an unsigned app downloaded from the internet.
+Building it yourself avoids that, because apps you build on your own Mac aren't quarantined.
+
+The catch: `bundle.sh` signs the app *ad hoc*, and macOS ties Input Monitoring and
+Accessibility to the exact build. **After every rebuild, macOS silently stops honouring the
+old permissions**, even though the switches in System Settings still look on, and the status
+stays at *Waiting for permission*. To fix it, quit TappyMapper, clear the old entries, then
+open the new build and allow both again:
+
+```bash
+tccutil reset Accessibility io.github.reabdi.TappyMapper
+tccutil reset ListenEvent io.github.reabdi.TappyMapper
+```
+
+If you rebuild often, sign with a certificate that stays the same: in Keychain Access, choose
+**Certificate Assistant → Create a Certificate…**, name it (for example `TappyMapper Local`),
+set *Certificate Type* to **Code Signing**. `bundle.sh` uses a certificate with that exact
+name automatically (or set `SIGN_IDENTITY` to use another name):
+
+```bash
+./scripts/bundle.sh        # prints "Signed with: TappyMapper Local"
+```
+
+Permissions then survive rebuilds: grant them once more after the first signed build, and
+never again. The certificate is free and only means something on your Mac.
 
 ## Development
 
@@ -57,3 +99,7 @@ swift run TappyMapper --snapshot /tmp/tappy-shots      # render every screen (li
 
 Config is stored at `~/Library/Application Support/TappyMapper/config.json`.
 If the file is unreadable, the app starts fresh and keeps the old file as `config.json.bak`.
+
+## License
+
+[MIT](LICENSE)

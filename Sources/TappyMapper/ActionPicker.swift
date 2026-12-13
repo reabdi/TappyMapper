@@ -8,16 +8,19 @@ struct ActionPicker: View {
     @ObservedObject var state: AppState
     let button: ButtonID
     let app: String?
-    @State private var recording = false
+
+    private var target: RecordingTarget { RecordingTarget(button: button, app: app) }
+    /// Only one recorder at a time: starting another one cancels this one.
+    private var recording: Bool { state.recordingTarget == target }
 
     var body: some View {
         if recording {
             ShortcutRecorder(
                 onCapture: { combo in
                     state.setAction(.keyCombo(combo), for: button, app: app)
-                    recording = false
+                    state.recordingTarget = nil
                 },
-                onCancel: { recording = false }
+                onCancel: { state.recordingTarget = nil }
             )
         } else {
             menu
@@ -47,7 +50,7 @@ struct ActionPicker: View {
                 checkmarked("Do Nothing", explicit == Action.none)
             }
             Divider()
-            Button("Record Shortcut…") { recording = true }
+            Button("Record Shortcut…") { state.recordingTarget = target }
             Menu("Media Key") {
                 ForEach(MediaKey.allCases, id: \.self) { key in
                     Button {

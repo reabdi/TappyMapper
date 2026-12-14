@@ -83,6 +83,17 @@ Quit TappyMapper to give the Tappy back to macOS with its factory behaviour.
   F13 and F16–F20 and hides those keys from apps. While TappyMapper runs, those keys on any
   other keyboard are hidden too. Quitting clears the remap.
 
+## Known issues
+
+- On reconnect, the status briefly shows *Not connected* before *Connected*.
+- Holding a button sends one press, not repeats.
+- Brightness keys may not work as an action.
+- Pressing a button again before the previous press is released can confuse
+  the released action.
+- Every press triggers a UI refresh, even with the Settings window closed.
+- If the config file is unreadable, the app starts fresh (keeping the old file
+  as `config.json.bak`); if that keeps happening, older settings can be lost.
+
 ## Signing
 
 TappyMapper is not signed with a paid Apple Developer ID certificate, so there is no

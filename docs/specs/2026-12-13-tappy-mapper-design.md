@@ -1,3 +1,10 @@
+> **Status: Superseded (2026-12-13).** This is the original design. It took
+> over the whole Tappy with `IOHIDDeviceOpen(kIOHIDOptionsTypeSeizeDevice)`,
+> which macOS does not allow an ordinary app to do for a keyboard-type device.
+> The shipped app instead remaps the Tappy's own keys to spare keys with
+> `hidutil` (for the Tappy only) and hides them with an event tap; see
+> [Limits](../../README.md#limits) in the README. Kept for reference.
+
 # TappyMapper — design
 
 Date: 2026-12-13 · Status: approved (short design)

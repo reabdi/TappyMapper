@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Windows support
+    url: https://github.com/reabdi/TappyMapper/blob/main/docs/windows.md
+    about: The Tappy can't work on Windows; this page explains why.

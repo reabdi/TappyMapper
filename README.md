@@ -30,6 +30,10 @@ supported. A Windows version would need extra hardware (for example an
 ESP32 bridge), which is out of scope for this project.
 See [docs/windows.md](docs/windows.md) for the full investigation.
 
+The Tappy itself works normally with BOOX tablets and other Android devices and with
+macOS, so the hardware is fine; the problem is Windows' driver. TappyMapper is only
+needed to remap its buttons on a Mac.
+
 ## Build and run
 
 You build it yourself from source (see [Signing](#signing) for why there's no download).

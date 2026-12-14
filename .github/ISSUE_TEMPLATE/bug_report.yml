@@ -1,0 +1,69 @@
+name: Bug report
+description: Something in TappyMapper doesn't work as described in the README.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before you file, please check:
+        - [Known issues](https://github.com/reabdi/TappyMapper#known-issues) and [Limits](https://github.com/reabdi/TappyMapper#limits) in the README.
+        - **Windows** isn't supported, and can't be fixed in software. See [docs/windows.md](https://github.com/reabdi/TappyMapper/blob/main/docs/windows.md).
+        - **Stuck at "Waiting for permission" after a rebuild?** See [Signing](https://github.com/reabdi/TappyMapper#signing) in the README.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        1. Mapped the Heart button to ⌘→
+        2. Opened Keynote and pressed the Heart button
+        3. Expected the next slide; nothing happened
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      placeholder: macOS 15.2 (Apple silicon)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TappyMapper commit
+      description: Output of `git rev-parse --short HEAD` in your clone.
+      placeholder: 1aea915
+    validations:
+      required: true
+  - type: dropdown
+    id: signing
+    attributes:
+      label: How is your build signed?
+      options:
+        - Ad hoc (default bundle.sh)
+        - Local "TappyMapper Local" certificate
+        - Another certificate (SIGN_IDENTITY)
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: status
+    attributes:
+      label: Status shown in the menu
+      options:
+        - Connected
+        - Not connected
+        - Waiting for permission
+        - Something else (describe above)
+    validations:
+      required: true
+  - type: textarea
+    id: detect
+    attributes:
+      label: Detect Button result
+      description: Press the button in Detect Button mode. What did it find? (For example "Found Volume Up", or a message about screen taps.)
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, the App Rule involved, or whether quitting TappyMapper makes the Tappy work normally again.

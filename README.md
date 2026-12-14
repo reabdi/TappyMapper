@@ -9,7 +9,26 @@ BOOX tablet it behaves as before.
 > supported by BOOX / Onyx International. "BOOX" and "Tappy" are their trademarks,
 > used here only to say which device this works with.
 
+<p>
+  <img src="docs/screenshot-menu.png" alt="TappyMapper menu showing the Tappy connected and each button's shortcut" width="300">
+  <img src="docs/screenshot-settings.png" alt="TappyMapper Settings window with button mappings and app rules" width="500">
+</p>
+
 Requires macOS 14 or later.
+
+## Platform support
+
+TappyMapper is **macOS only**.
+
+The BOOX Tappy does not work on Windows. Windows 11 pairs with it, but
+Microsoft's Bluetooth LE HID driver (`hidbthle`) fails to start for the
+Tappy's HID service (Device Manager: code 10, "Driver error"), so the
+button presses never reach Windows. Windows also keeps the HID service
+for that driver, so no app can read the buttons directly. Reviewers have
+reported the same "Driver error", and BOOX does not list Windows as
+supported. A Windows version would need extra hardware (for example an
+ESP32 bridge), which is out of scope for this project.
+See [docs/windows.md](docs/windows.md) for the full investigation.
 
 ## Build and run
 
@@ -41,6 +60,9 @@ Optional: move `build/TappyMapper.app` into `/Applications`.
 2. **Detect Button.** Click it, press a Tappy button, then pick the keycap that's on it
    (✕ ○ ♥ ☕). Repeat for the other button. A button can send more than one signal
    (for example a long press), and each one shows up as its own row.
+
+   <img src="docs/screenshot-detect.png" alt="Detect Button asking which keycap is on the button just pressed" width="400">
+
 3. **Choose actions.** Each row's menu offers:
    - Original: what the Tappy normally sends.
    - Do Nothing.
